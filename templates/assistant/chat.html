@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>✦ AI Virtual Assistant</h1><p>Ask questions by text, speak to the assistant, or paste code for Gemini-powered review and debugging.</p></div></div>
+<div class="chat-ai card">
+    <div class="assistant-media">
+        <div class="assistant-avatar">
+            <div class="persona persona-girl" id="assistant-persona">AI</div>
+            <div>
+                <div class="avatar-label">AI Assistant</div>
+                <div class="assistant-status" id="assistant-status">Ready to help</div>
+            </div>
+        </div>
+        <div class="assistant-controls">
+            <button id="persona-girl" class="btn small active">AI Girl</button>
+            <button id="persona-boy" class="btn small">AI Boy</button>
+            <button id="start-voice" class="btn small">🎙️ Voice Input</button>
+            <button id="speak-answer" class="btn small">🔊 Speak Answer</button>
+        </div>
+    </div>
+    <div id="chat-log">
+        <div class="bubble bot">Hi {{ user.first_name|default:user.username }}! Ask me about your tasks, deadlines, code review, leave balance, or overdue work.</div>
+    </div>
+    <form id="assistant-form" class="chat-input">
+        {% csrf_token %}
+        <input id="question" placeholder="e.g. Review this code" autocomplete="off">
+        <button class="btn primary">Send</button>
+        <textarea id="code-text" placeholder="Paste code here for review or debugging..." rows="6"></textarea>
+        <small class="assistant-note">Set `GEMINI_API_KEY` to enable Copilot-style code review. Local checks remain available without it.</small>
+    </form>
+    <div class="suggestions">
+        <button data-q="Review this code">Review code</button>
+        <button data-q="What tasks are assigned to me?">My tasks</button>
+        <button data-q="When is my deadline?">Nearest deadline</button>
+        <button data-q="What is my leave balance?">Leave balance</button>
+    </div>
+</div>
+{% endblock %}

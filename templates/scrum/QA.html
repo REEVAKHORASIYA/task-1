@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-head qa-page-head">
+    <div>
+        <h1>QA Testing Dashboard</h1>
+        <p>Review submitted tasks, document issues, and approve completed work.</p>
+    </div>
+    <span class="qa-status-summary">{{ tasks|length }} waiting</span>
+</div>
+
+<div class="qa-table-card">
+    <div class="table-card qa-table-wrap">
+        <table class="qa-table">
+            <thead>
+                <tr>
+                    <th>Task</th>
+                    <th>Assigned To</th>
+                    <th>Priority</th>
+                    <th>Deadline</th>
+                    <th>QA Feedback & Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td class="qa-task-cell">
+                        <strong>{{ task.title }}</strong>
+                        <p>{{ task.description|default:"No description provided."|truncatechars:100 }}</p>
+                        {% if task.attachment %}
+                        <a class="qa-attachment" href="{{ task.attachment.url }}">View attachment</a>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <strong>{{ task.assigned_to.get_full_name|default:task.assigned_to.username }}</strong>
+                    </td>
+                    <td>
+                        <span class="badge priority-{{ task.priority|lower }}">{{ task.get_priority_display }}</span>
+                    </td>
+                    <td>
+                        <span class="{% if task.is_overdue %}text-danger{% endif %}">
+                            {{ task.deadline|date:"d M Y, H:i"|default:"Not set" }}
+                        </span>
+                    </td>
+                    <td class="qa-feedback-actions">
+                        <form method="POST" action="{% url 'qa_request_changes' task.id %}">
+                            {% csrf_token %}
+                            <textarea id="qa-comment-{{ task.id }}"
+                                      name="qa_comment"
+                                      placeholder="Describe bugs or required changes..."
+                                      required></textarea>
+                            <button class="btn qa-request-btn" type="submit">
+                                Request Changes
+                            </button>
+                        </form>
+                        <form method="POST" action="{% url 'qa_approve' task.id %}">
+                            {% csrf_token %}
+                            <button class="btn qa-approve-btn" type="submit">
+                                Approve
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">
+                        <div class="qa-empty-state">
+                            <div class="qa-empty-icon">✓</div>
+                            <h2>No tasks waiting for QA</h2>
+                            <p>All submitted work has been reviewed.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

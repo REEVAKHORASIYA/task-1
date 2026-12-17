@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>Notifications</h1><p>Task, sprint and system updates.</p></div></div>
+<div class="card">
+{% for n in notifications %}
+  <div class="notice {% if not n.is_read %}unread{% endif %}"><div><b>{{ n.title }}</b><p>{{ n.message }}</p><small>{{ n.created_at|date:"d M Y H:i" }}</small></div>{% if not n.is_read %}<a class="btn small" href="{% url 'notification_read' n.pk %}">Mark read</a>{% endif %}</div>
+{% empty %}<p class="muted">No notifications.</p>{% endfor %}
+</div>
+{% endblock %}

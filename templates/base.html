@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Task Manager{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    {% if user.is_authenticated %}
+    <aside class="sidebar">
+        <div class="brand">AI TASK<span>PRO</span></div>
+        <div class="userbox">
+            <div class="avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</div>
+            <div>
+                <strong>{{ user.get_full_name|default:user.username }}</strong>
+                <small>{{ user.profile.get_role_display }}</small>
+            </div>
+        </div>
+        <nav>
+            <a href="{% url 'dashboard' %}">▣ Dashboard</a>
+            <a href="{% url 'task_list' %}">✓ Tasks</a>
+            <a href="{% url 'scrum_board' %}">▦ Scrum Board</a>
+            {% if user.profile.role != "EMPLOYEE" %}
+            <a href="{% url 'qa_dashboard' %}">◉ QA Testing</a>
+            {% endif %}
+            <a href="{% url 'sprint_list' %}">◷ Sprints</a>
+            {% if user.profile.role != "EMPLOYEE" %}
+            <a href="{% url 'accounts:employees' %}">♟ Employees</a>
+            {% endif %}
+            <a href="{% url 'assistant' %}">✦ AI Assistant</a>
+            <a href="{% url 'reports' %}">▤ Reports</a>
+            <a href="{% url 'calendar' %}">□ Calendar</a>
+            <a href="{% url 'chat' %}">☏ Team Chat</a>
+            <a href="{% url 'leave' %}">◫ Leave</a>
+            <a href="{% url 'attendance' %}">◉ Attendance</a>
+            {% if user.profile.role != "EMPLOYEE" %}
+            <a href="{% url 'leave_approvals' %}">✓ Leave Approvals</a>
+            {% endif %}
+            <a href="{% url 'notifications' %}">♢ Notifications</a>
+            <a href="{% url 'accounts:profile' %}">⚙ Profile</a>
+        </nav>
+        <form method="post" action="{% url 'accounts:logout' %}" class="logout-form">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+        </form>
+    </aside>
+    {% endif %}
+
+    <main class="{% if user.is_authenticated %}main{% else %}main-full{% endif %}">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
